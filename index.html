@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Perjumpaan Flora dan Fauna – Balai KSDA Yogyakarta</title>
+<meta name="description" content="Dashboard interaktif data perjumpaan flora dan fauna (Gunungan Flona) Balai KSDA Yogyakarta, April 2023 sampai November 2026.">
+
+<style>
+:root{
+  --font-anthropic-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-fg:#191919; --color-fg-muted:#5f5f5f; --color-bg:#ffffff; --color-panel:#ffffff; --color-border-line:#e3e3e3;
+  --cds-font-size-caption:12px; --cds-font-size-body:14px; --cds-font-size-heading:17px; --cds-font-size-title:28px;
+  --cds-font-weight-medium:600;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:22px; --cds-gap-xl:32px;
+  --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-radius:10px;
+  --cds-chart-axis:#bdbdbd; --cds-chart-grid:#ececec; --cds-chart-muted:#9a9a9a; --cds-chart-status-critical:#dc3c3d;
+  --cds-chart-reference:#888888; --cds-text-secondary:#666666;
+  --cds-surface-popover:#ffffff; --cds-border:#dddddd; --cds-shadow-popover:0 6px 18px rgba(0,0,0,.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --color-fg:#efefef; --color-fg-muted:#a8a8a8; --color-bg:#141414; --color-panel:#1d1d1d; --color-border-line:#333;
+    --cds-chart-axis:#555; --cds-chart-grid:#2c2c2c; --cds-text-secondary:#9c9c9c; --cds-surface-popover:#262626; --cds-border:#3a3a3a;
+    color-scheme: dark; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f4;color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+@media (prefers-color-scheme: dark){ body{background:#101010} }
+.site-head{background:#1B3A2F;color:#fff;padding:10px 0;border-bottom:3px solid #9FCB5A}
+.site-head div,.site-main,.site-foot{max-width:1180px;margin:0 auto;padding:0 18px}
+.site-head div{font-size:13px;font-weight:600;letter-spacing:.04em}
+.site-main{padding-top:26px;padding-bottom:30px}
+.site-foot{color:var(--color-fg-muted);font-size:12px;padding-bottom:30px;line-height:1.5}
+.gf-downloads{font-size:13px;margin:0 0 var(--cds-gap-md)}
+.gf-downloads a,.site-foot a{color:#2E6B52;font-weight:600}
+.dash-select{font:inherit;font-size:14px;padding:7px 30px 7px 10px;border:1px solid var(--color-border-line);border-radius:8px;
+  background-color:var(--color-panel);color:var(--color-fg);appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.dash-skeleton{position:relative;color:transparent!important}
+.dash-skeleton>*{visibility:hidden}
+.dash-skeleton::after{content:"";position:absolute;inset:4px 0;border-radius:6px;background:linear-gradient(90deg,var(--cds-chart-grid),transparent,var(--cds-chart-grid));background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion: reduce){.dash-skeleton::after{animation:none}}
+.gf-kpi-val.dash-skeleton::after{inset:8px 30% 8px 0}
+</style>
+<style>
+.gf{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.gf-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.2;margin:0 0 var(--cds-gap-xs)}
+.gf-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.gf-lead{font-size:var(--cds-font-size-heading);line-height:1.5;margin:0 0 var(--cds-gap-lg);max-width:62rem}
+.gf-lead b{font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.gf-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;margin:0 0 var(--cds-gap-lg)}
+.gf-filters label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.gf-reset{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px;color:var(--color-fg);cursor:pointer}
+.gf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-lg)}
+.gf-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.gf-kpi-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.gf-kpi-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-xs);line-height:1.15}
+.gf-kpi-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:4px}
+.gf-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-md)}
+.gf-sec{margin:0 0 var(--cds-gap-md)}
+.gf-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 2px}
+.gf-desc{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);line-height:1.45}
+.gf-chart{position:relative;min-height:240px}
+.gf-chart svg{display:block;overflow:visible}
+.gf-chart svg text{font-family:var(--font-anthropic-sans)}
+.gf-axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.gf-axis path,.gf-axis line{stroke:var(--cds-chart-axis)}
+.gf-grid line{stroke:var(--cds-chart-grid)}
+.gf-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+.gf-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.gf-legend span{display:inline-flex;align-items:center;gap:6px}
+.gf-sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.gf-sw.dot{border-radius:50%}
+.gf-bars{display:flex;flex-direction:column;gap:9px}
+.gf-bar-top{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);line-height:1.3}
+.gf-bar-top .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gf-bar-top .val{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--color-fg-muted)}
+.gf-bar-top .val b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.gf-bar-track{height:9px;background:var(--cds-chart-grid);border-radius:3px;margin-top:3px;overflow:hidden}
+.gf-bar-fill{height:100%;border-radius:3px}
+.gf-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.4;max-width:260px;z-index:5}
+.gf-tip .t{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.gf-tip .m{color:var(--cds-text-secondary)}
+.gf-tablewrap{overflow-x:auto}
+.gf-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.gf-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line);padding:6px 8px;white-space:nowrap}
+.gf-table td{border-bottom:1px solid var(--color-border-line);padding:6px 8px;white-space:nowrap}
+.gf-table .n{text-align:right}
+.gf-scroll{overflow-x:auto}
+.gf-heat{min-width:640px}
+.gf-map{position:relative;min-height:360px}
+.gf-map svg{display:block}
+.gf-maptools{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;margin:0 0 var(--cds-gap-sm)}
+.gf-maptools label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.gf-maplegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-caption)}
+.gf-maplegend h4{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.gf-maplegend ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;color:var(--color-fg-muted)}
+.gf-maplegend li{display:flex;align-items:center;gap:6px}
+.gf-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm);line-height:1.45}
+.gf-details{margin-top:var(--cds-gap-lg);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55}
+.gf-details summary{cursor:pointer;color:var(--color-fg);font-size:var(--cds-font-size-body)}
+.gf-details dt{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);margin-top:var(--cds-gap-sm)}
+.gf-details dd{margin:2px 0 0}
+@media print{.gf-filters .gf-reset,.gf-maptools{display:none}.gf-card{break-inside:avoid}}
+</style>
+<script src="assets/d3.min.js"></script>
+
+<script>
+/* Runtime kecil pengganti lingkungan dashboard Claude: memuat data, menghitung ringkasan, menggambar ulang saat filter berubah. */
+(function () {
+  const DATASETS = {
+    perjumpaan: {url: 'data/perjumpaan.csv', type: 'csv'},
+    kawasan_hutan: {url: 'data/kawasan_hutan.json', type: 'json'},
+    batas_kab: {url: 'data/batas_kabupaten.json', type: 'json'}
+  };
+  const DEFAULTS = {unit: '', tahun: '', warna: 'status'};
+  let params = Object.assign({}, DEFAULTS);
+  const raw = {}, status = {}, calcs = {}, cache = {}, draws = [], onDatas = [];
+  Object.keys(DATASETS).forEach((k) => { status[k] = 'loading'; });
+  const invalidate = () => Object.keys(cache).forEach((k) => delete cache[k]);
+  const render = () => {
+    onDatas.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    draws.forEach(([name, fn]) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      try { fn(el); } catch (e) { console.error(name, e); }
+    }));
+  };
+  const dash = window.dash = {
+    colors: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
+    params: () => Object.assign({}, params),
+    setParams(p) { params = Object.assign({}, params, p); invalidate(); render(); },
+    resetParams() { params = Object.assign({}, DEFAULTS); invalidate(); render(); },
+    calc(id, spec) { calcs[id] = spec; },
+    draw(name, fn) { draws.push([name, fn]); },
+    onData(fn) { onDatas.push(fn); },
+    data(id) {
+      if (id in DATASETS) return {status: status[id], data: status[id] === 'ok' ? raw[id] : []};
+      const c = calcs[id];
+      if (!c) return {status: 'missing', data: null};
+      const ins = c.inputs.map((i) => dash.data(i));
+      if (ins.some((s) => s.status === 'error')) return {status: 'error', data: null};
+      if (ins.some((s) => s.status !== 'ok')) return {status: 'loading', data: null};
+      if (!(id in cache)) {
+        try { cache[id] = c.fn.apply(null, ins.map((s) => s.data)); }
+        catch (e) { console.error(id, e); return {status: 'error', data: null}; }
+      }
+      return {status: 'ok', data: cache[id]};
+    }
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    render();
+    Object.entries(DATASETS).forEach(([k, d]) => {
+      (d.type === 'csv' ? d3.csv(d.url) : d3.json(d.url))
+        .then((v) => { raw[k] = v; status[k] = 'ok'; invalidate(); render(); })
+        .catch((e) => { console.error(k, e); status[k] = 'error'; render(); });
+    });
+    let w = window.innerWidth, t;
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => { if (Math.abs(window.innerWidth - w) > 20) { w = window.innerWidth; render(); } }, 200);
+    });
+  });
+})();
+</script>
+</head>
+<body>
+<header class="site-head"><div>BALAI KONSERVASI SUMBER DAYA ALAM YOGYAKARTA</div></header>
+<main class="site-main">
+
+
+<div class="gf">
+  <h1 class="gf-title" id="judul">Analisis Perjumpaan Flora dan Fauna</h1>
+  <p class="gf-sub">Data patroli Gunungan Flona, Balai KSDA Yogyakarta. Catatan yang sudah dirapikan: duplikat dihapus, nama jenis diseragamkan, posisi dioverlay dengan fungsi kawasan hutan.</p>
+
+  <p class="gf-lead" id="ringkasan-kalimat" data-source="ringkasan">
+    Pada periode <b data-draw="k-periode">—</b>, petugas mengirim <b data-draw="k-catatan2" data-source="ringkasan" data-field="catatan" data-row="0">—</b> catatan perjumpaan dari <b data-draw="k-spesies2" data-source="ringkasan" data-field="spesies" data-row="0">—</b> jenis dalam <b data-draw="k-kegiatan2" data-source="ringkasan" data-field="kegiatan" data-row="0">—</b> kegiatan lapangan. Sebanyak <b data-draw="k-pctkh" data-source="ringkasan" data-field="pct_kawasan_hutan" data-row="0">—</b> catatan berada di dalam kawasan hutan, dan resort yang paling banyak mengisi data adalah <b data-draw="k-resort" data-source="ringkasan" data-field="resort_teratas" data-row="0">—</b>.
+  </p>
+
+  <p class="gf-downloads"><a href="unduhan/Laporan_Analisis_Perjumpaan_Flora_Fauna_BKSDA_Yogyakarta.pdf">Unduh laporan PDF</a> · <a href="unduhan/Peta_Sebaran_Satwa_Fungsi_Kawasan_DIY.png">Unduh peta A3 (PNG)</a></p>
+  <div class="gf-filters" id="filter">
+    <label>Unit kerja
+      <select class="dash-select" id="f-unit" aria-label="Unit kerja">
+        <option value="">Semua unit</option>
+        <option value="SKW I">SKW I</option>
+        <option value="SKW II">SKW II</option>
+        <option value="Subbag TU">Subbag TU</option>
+        <option value="Balai">Balai</option>
+        <option value="Unit tidak tercatat">Unit tidak tercatat</option>
+      </select>
+    </label>
+    <label>Tahun
+      <select class="dash-select" id="f-tahun" aria-label="Tahun">
+        <option value="">Semua tahun</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+      </select>
+    </label>
+    <button type="button" class="gf-reset" id="f-reset">Atur ulang filter</button>
+  </div>
+
+  <div class="gf-kpis" id="kpi">
+    <div class="gf-card" id="kpi-catatan">
+      <div class="gf-kpi-label">Catatan perjumpaan</div>
+      <div class="gf-kpi-val dash-skeleton" data-draw="k-catatan" data-source="ringkasan" data-field="catatan" data-row="0">—</div>
+      <div class="gf-kpi-note">satu catatan = satu laporan perjumpaan</div>
+    </div>
+    <div class="gf-card" id="kpi-kegiatan">
+      <div class="gf-kpi-label">Kegiatan lapangan</div>
+      <div class="gf-kpi-val dash-skeleton" data-draw="k-kegiatan" data-source="ringkasan" data-field="kegiatan" data-row="0">—</div>
+      <div class="gf-kpi-note">hari kerja per petugas yang mengirim data</div>
+    </div>
+    <div class="gf-card" id="kpi-jenis">
+      <div class="gf-kpi-label">Jenis tercatat</div>
+      <div class="gf-kpi-val dash-skeleton" data-draw="k-spesies" data-source="ringkasan" data-field="spesies" data-row="0">—</div>
+      <div class="gf-kpi-note">nama jenis yang sudah diseragamkan</div>
+    </div>
+    <div class="gf-card" id="kpi-individu">
+      <div class="gf-kpi-label">Individu tercatat</div>
+      <div class="gf-kpi-val dash-skeleton" data-draw="k-individu" data-source="ringkasan" data-field="individu" data-row="0">—</div>
+      <div class="gf-kpi-note">jumlah individu atau estimasi petugas</div>
+    </div>
+    <div class="gf-card" id="kpi-dilindungi">
+      <div class="gf-kpi-label">Catatan jenis dilindungi</div>
+      <div class="gf-kpi-val dash-skeleton" data-draw="k-pctdl" data-source="ringkasan" data-field="pct_dilindungi" data-row="0">—</div>
+      <div class="gf-kpi-note">dari seluruh catatan (P.106/2018)</div>
+    </div>
+  </div>
+
+  <div class="gf-grid2">
+    <div class="gf-card" id="kartu-resort">
+      <h2 class="gf-h2">Pengisian data per resort</h2>
+      <p class="gf-desc">Jumlah catatan yang dikirim tiap resort; angka di kanan adalah jumlah kegiatan lapangan. Warna menunjukkan unit kerja.</p>
+      <div class="gf-chart dash-skeleton" id="grafik-resort" data-draw="resort" data-source="per_resort"></div>
+    </div>
+    <div class="gf-card" id="kartu-tren">
+      <h2 class="gf-h2">Tren perjumpaan dan kegiatan per bulan</h2>
+      <p class="gf-desc">Garis menunjukkan jumlah catatan perjumpaan dan jumlah kegiatan lapangan setiap bulan. Arahkan kursor untuk melihat angkanya.</p>
+      <div class="gf-chart dash-skeleton" id="grafik-tren" data-draw="tren" data-source="tren_bulanan"></div>
+    </div>
+  </div>
+
+  <div class="gf-card gf-sec" id="kartu-heatmap">
+    <h2 class="gf-h2">Banyaknya kegiatan lapangan per resort per bulan</h2>
+    <p class="gf-desc">Semakin pekat warnanya, semakin banyak kegiatan (hari kerja petugas) di bulan itu. Kotak kosong berarti tidak ada data yang dikirim.</p>
+    <div class="gf-scroll"><div class="gf-chart gf-heat dash-skeleton" id="grafik-heatmap" data-draw="heat" data-source="kegiatan_resort_bulan tren_bulanan"></div></div>
+  </div>
+
+  <div class="gf-card gf-sec" id="kartu-tabel-resort">
+    <h2 class="gf-h2">Rekap kinerja pengisian per resort</h2>
+    <p class="gf-desc">Catatan per kegiatan menunjukkan rata-rata jumlah laporan yang dikirim dalam satu hari kerja lapangan.</p>
+    <div class="gf-tablewrap">
+      <table class="gf-table" id="tabel-resort" data-source="per_resort" data-row-key="resort">
+        <thead><tr>
+          <th data-field="resort">Resort / kantor</th>
+          <th data-field="unit">Unit</th>
+          <th class="n" data-field="catatan">Catatan</th>
+          <th class="n" data-field="kegiatan">Kegiatan</th>
+          <th class="n" data-field="petugas">Petugas</th>
+          <th class="n" data-field="catatan_per_kegiatan">Catatan per kegiatan</th>
+          <th class="n" data-field="spesies">Jenis</th>
+        </tr></thead>
+        <tbody data-draw="tabel-resort"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="gf-grid2">
+    <div class="gf-card" id="kartu-kelas">
+      <h2 class="gf-h2">Komposisi kelompok takson</h2>
+      <p class="gf-desc">Jumlah catatan per kelompok takson; angka di kanan adalah jumlah jenis.</p>
+      <div class="gf-chart dash-skeleton" id="grafik-kelas" data-draw="kelas" data-source="per_kelas"></div>
+    </div>
+    <div class="gf-card" id="kartu-top">
+      <h2 class="gf-h2">15 satwa paling sering dijumpai</h2>
+      <p class="gf-desc">Diurutkan menurut jumlah catatan. Merah = jenis dilindungi.</p>
+      <div class="gf-chart dash-skeleton" id="grafik-top" data-draw="top" data-source="top_satwa"></div>
+    </div>
+  </div>
+
+  <div class="gf-card gf-sec" id="kartu-peta">
+    <h2 class="gf-h2">Peta sebaran perjumpaan satwa terhadap fungsi kawasan hutan</h2>
+    <p class="gf-desc">Setiap titik adalah satu catatan perjumpaan satwa (fauna). Latar berwarna adalah fungsi kawasan hutan DIY. Arahkan kursor ke titik untuk melihat jenis, tanggal dan lokasinya.</p>
+    <div class="gf-maptools">
+      <label>Warna titik
+        <select class="dash-select" id="f-warna" aria-label="Warna titik">
+          <option value="status">Status perlindungan</option>
+          <option value="kelas">Kelompok takson</option>
+        </select>
+      </label>
+    </div>
+    <div class="gf-map dash-skeleton" id="peta" data-draw="peta" data-source="peta_titik kawasan_hutan batas_kab"></div>
+    <p class="gf-note">Untuk perlindungan satwa, koordinat titik jenis dilindungi pada versi publik ini dibulatkan ke 0,01° (sekitar 1 km).</p>
+    <div class="gf-maplegend" id="legenda-peta">
+      <div>
+        <h4>Fungsi kawasan hutan</h4>
+        <ul>
+          <li><span class="gf-sw" style="background:#7B2CBF"></span>Taman Nasional (TN)</li>
+          <li><span class="gf-sw" style="background:#E0409F"></span>Suaka Margasatwa (SM)</li>
+          <li><span class="gf-sw" style="background:#9D0B6E"></span>Cagar Alam (CA)</li>
+          <li><span class="gf-sw" style="background:#F3A6D6"></span>Taman Wisata Alam (TWA)</li>
+          <li><span class="gf-sw" style="background:#B983FF"></span>Taman Hutan Raya (Tahura)</li>
+          <li><span class="gf-sw" style="background:#2E9E4F"></span>Hutan Lindung (HL)</li>
+          <li><span class="gf-sw" style="background:#F2D24B"></span>Hutan Produksi Tetap (HP)</li>
+          <li><span class="gf-sw" style="background:#9FCB5A"></span>Hutan Produksi Terbatas (HPT)</li>
+        </ul>
+      </div>
+      <div id="legenda-titik" data-draw="legenda-titik"></div>
+      <div>
+        <h4>Keterangan lain</h4>
+        <ul>
+          <li><span class="gf-sw" style="background:transparent;border:1px solid var(--cds-chart-axis)"></span>Batas kabupaten/kota</li>
+          <li>Proyeksi Mercator, datum WGS 84</li>
+          <li>Sumber kawasan hutan: Peta Perkembangan Pengukuhan Kawasan Hutan 2020, skala 1:250.000</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="gf-card gf-sec" id="kartu-fungsi">
+    <h2 class="gf-h2">Perjumpaan menurut fungsi kawasan hutan</h2>
+    <p class="gf-desc">Hasil tumpang susun titik perjumpaan dengan peta fungsi kawasan. Kepadatan = catatan per 100 ha, dihitung hanya untuk fungsi kawasan seluas minimal 100 ha.</p>
+    <div class="gf-chart dash-skeleton" id="grafik-fungsi" data-draw="fungsi" data-source="per_fungsi" style="min-height:200px"></div>
+    <div class="gf-tablewrap" style="margin-top:var(--cds-gap-md)">
+      <table class="gf-table" id="tabel-fungsi" data-source="per_fungsi" data-row-key="fungsi_kawasan">
+        <thead><tr>
+          <th data-field="fungsi_kawasan">Fungsi kawasan</th>
+          <th class="n" data-field="luas_ha">Luas (ha)</th>
+          <th class="n" data-field="catatan">Catatan</th>
+          <th class="n" data-field="spesies_fauna">Jenis satwa</th>
+          <th class="n" data-field="dilindungi">Catatan jenis dilindungi</th>
+          <th class="n" data-field="catatan_per_100ha">Catatan per 100 ha</th>
+        </tr></thead>
+        <tbody data-draw="tabel-fungsi"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="gf-details" id="definisi">
+    <summary>Definisi, metode dan sumber data</summary>
+    <dl>
+      <dt>Catatan perjumpaan</dt>
+      <dd>Satu laporan perjumpaan flora atau fauna yang dikirim petugas melalui aplikasi Gunungan Flona. Catatan ganda (waktu, petugas, nama dan koordinat sama persis) sudah dihapus.</dd>
+      <dt>Kegiatan lapangan</dt>
+      <dd>Kombinasi petugas dan tanggal yang mengirim minimal satu catatan. Dua petugas yang turun di hari yang sama dihitung dua kegiatan.</dd>
+      <dt>Jenis tercatat</dt>
+      <dd>Jumlah nama jenis setelah penyeragaman (variasi ejaan dan nama lokal yang merujuk spesies yang sama digabung). Nama yang belum sampai tingkat spesies, misalnya "Elang" atau "Kupu-kupu", tetap dihitung sebagai satu nama tersendiri.</dd>
+      <dt>Status perlindungan</dt>
+      <dd>Mengikuti daftar referensi di file sumber (Permen LHK P.106/2018). Nama yang tidak ada di daftar ditandai "Belum ada status".</dd>
+      <dt>Fungsi kawasan hutan</dt>
+      <dd>Titik ditumpangsusunkan dengan shapefile Kawasan Hutan DIY (Peta Perkembangan Pengukuhan Kawasan Hutan Tahun 2020, SK.6605 dan SK.6611/MENLHK-PKTL/KUH/PLA.2/10/2021, skala 1:250.000). Karena skalanya 1:250.000 dan akurasi GPS ponsel beberapa meter, titik di dekat batas kawasan bisa masuk ke fungsi di sebelahnya. Luas dihitung pada proyeksi UTM zona 49S.</dd>
+      <dt>Batas administrasi</dt>
+      <dd>Batas kabupaten/kota dari GADM versi 4.0.</dd>
+      <dt>Filter</dt>
+      <dd>Filter unit dan tahun berlaku untuk semua angka, grafik dan peta di halaman ini.</dd>
+    </dl>
+  </details>
+</div>
+
+
+</main>
+<footer class="site-foot">
+  Sumber data: aplikasi Gunungan Flona Balai KSDA Yogyakarta (data dirapikan, duplikat dihapus); Peta Perkembangan Pengukuhan Kawasan Hutan 2020 (skala 1:250.000); batas administrasi GADM 4.0.
+</footer>
+<script>
+(function () {
+  const loc = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['Rp', '']});
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const BLN_P = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  window.gf = {
+    int: loc.format(',d'),
+    one: loc.format(',.1f'),
+    pct: (v) => loc.format(',.1f')(v) + '%',
+    tgl: (s) => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${+d} ${BLN_P[+m - 1]} ${y}`; },
+    bln: (p) => { const [y, m] = p.split('-'); return `${BLN[+m - 1]} ${y}`; },
+    blnPanjang: (p) => { const [y, m] = p.split('-'); return `${BLN_P[+m - 1]} ${y}`; },
+    filter: (rows, p) => rows.filter((r) => (!p.unit || r.unit === p.unit) && (!p.tahun || String(r.tahun) === String(p.tahun))),
+    kegiatanKey: (r) => r.petugas_kode + '|' + r.tanggal,
+    UNITS: ['SKW I', 'SKW II', 'Subbag TU', 'Balai', 'Unit tidak tercatat'],
+    unitColor: (u) => { const i = ['SKW I', 'SKW II', 'Subbag TU', 'Balai', 'Unit tidak tercatat'].indexOf(u); return i >= 0 && i < 4 ? dash.colors[i % dash.colors.length] : 'var(--cds-chart-muted)'; },
+    KH: {TN: '#7B2CBF', SM: '#E0409F', CA: '#9D0B6E', TWA: '#F3A6D6', TAHURA: '#B983FF', HL: '#2E9E4F', HP: '#F2D24B', HPT: '#9FCB5A'},
+    ready(el, ...ss) {
+      const loading = ss.some((s) => s.status === 'loading');
+      el.classList.toggle('dash-skeleton', loading);
+      if (ss.every((s) => s.status === 'ok' && s.data)) return true;
+      el.replaceChildren();
+      if (!loading) {
+        const d = document.createElement('div');
+        d.className = 'gf-msg';
+        d.textContent = ss.some((s) => s.status === 'error') ? 'Bagian ini gagal memuat data.' : '—';
+        el.append(d);
+      }
+      return false;
+    },
+    tip(el) {
+      let t = el.querySelector(':scope > .gf-tip');
+      if (!t) { t = document.createElement('div'); t.className = 'gf-tip'; t.hidden = true; el.append(t); }
+      return {
+        show(lines, x, y) {
+          t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.className = i === 0 ? 't' : 'm'; d.textContent = l; return d; }));
+          t.hidden = false;
+          const w = el.clientWidth, tw = t.offsetWidth, th = t.offsetHeight;
+          let left = x + 14; if (left + tw > w) left = Math.max(0, x - tw - 14);
+          let top = y - th - 10; if (top < 0) top = y + 14;
+          t.style.left = left + 'px'; t.style.top = top + 'px';
+        },
+        hide() { t.hidden = true; }
+      };
+    }
+  };
+})();
+</script>
+
+<script>
+const FUNGSI_KH = ['Hutan Konservasi', 'Hutan Lindung', 'Hutan Produksi'];
+
+dash.calc('ringkasan', {
+  title: 'Ringkasan angka utama',
+  description: 'Total catatan, kegiatan, jenis, individu dan persentase, mengikuti filter unit dan tahun.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    const kegiatan = new Set(rows.map(gf.kegiatanKey)).size;
+    const dilindungi = rows.filter((r) => r.status === 'Dilindungi').length;
+    const dalamKH = rows.filter((r) => FUNGSI_KH.includes(r.kelompok_fungsi)).length;
+    const perResort = d3.rollups(rows, (v) => v.length, (r) => r.resort).sort((a, b) => b[1] - a[1]);
+    const tgl = rows.map((r) => r.tanggal).sort();
+    return [{
+      catatan: rows.length,
+      kegiatan,
+      spesies: new Set(rows.map((r) => r.spesies)).size,
+      individu: d3.sum(rows, (r) => +r.jumlah || 0),
+      petugas: new Set(rows.map((r) => r.petugas_kode)).size,
+      dilindungi,
+      pct_dilindungi: rows.length ? Math.round(dilindungi / rows.length * 1000) / 10 : 0,
+      pct_kawasan_hutan: rows.length ? Math.round(dalamKH / rows.length * 1000) / 10 : 0,
+      mulai: tgl[0] || null,
+      akhir: tgl[tgl.length - 1] || null,
+      resort_teratas: perResort.length ? perResort[0][0] : null,
+      resort_teratas_catatan: perResort.length ? perResort[0][1] : 0
+    }];
+  }
+});
+
+dash.calc('per_resort', {
+  title: 'Rekap per resort',
+  description: 'Catatan, kegiatan (petugas × tanggal), petugas dan jenis per resort atau kantor, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    return d3.rollups(rows, (v) => {
+      const unit = d3.greatest(d3.rollups(v, (x) => x.length, (r) => r.unit), (d) => d[1])[0];
+      const kegiatan = new Set(v.map(gf.kegiatanKey)).size;
+      return {unit, catatan: v.length, kegiatan, petugas: new Set(v.map((r) => r.petugas_kode)).size,
+        spesies: new Set(v.map((r) => r.spesies)).size, catatan_per_kegiatan: Math.round(v.length / kegiatan * 10) / 10};
+    }, (r) => r.resort).map(([resort, o]) => ({resort, ...o})).sort((a, b) => b.catatan - a.catatan);
+  }
+});
+
+dash.calc('tren_bulanan', {
+  title: 'Tren bulanan',
+  description: 'Catatan perjumpaan dan kegiatan lapangan per bulan, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    const semua = Array.from(new Set(perjumpaan.filter((r) => !p.tahun || String(r.tahun) === String(p.tahun)).map((r) => r.periode))).sort();
+    const g = d3.group(rows, (r) => r.periode);
+    return semua.map((periode) => {
+      const v = g.get(periode) || [];
+      return {periode, catatan: v.length, kegiatan: new Set(v.map(gf.kegiatanKey)).size,
+        fauna: v.filter((r) => r.flora_fauna === 'Fauna').length, flora: v.filter((r) => r.flora_fauna === 'Flora').length};
+    });
+  }
+});
+
+dash.calc('kegiatan_resort_bulan', {
+  title: 'Kegiatan per resort per bulan',
+  description: 'Jumlah kegiatan lapangan (petugas × tanggal) per resort dan bulan, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    return d3.rollups(rows, (v) => new Set(v.map(gf.kegiatanKey)).size, (r) => r.resort, (r) => r.periode)
+      .flatMap(([resort, arr]) => arr.map(([periode, kegiatan]) => ({resort, periode, kegiatan})));
+  }
+});
+
+dash.calc('per_kelas', {
+  title: 'Rekap per kelompok takson',
+  description: 'Catatan, individu dan jenis per kelompok takson, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    return d3.rollups(rows, (v) => ({catatan: v.length, individu: d3.sum(v, (r) => +r.jumlah || 0), spesies: new Set(v.map((r) => r.spesies)).size}), (r) => r.kelas)
+      .map(([kelas, o]) => ({kelas, ...o})).sort((a, b) => b.catatan - a.catatan);
+  }
+});
+
+dash.calc('top_satwa', {
+  title: '15 satwa paling sering dijumpai',
+  description: 'Jenis fauna dengan catatan terbanyak, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p).filter((r) => r.flora_fauna === 'Fauna' && r.spesies && !/^(Tidak diketahui|Elang|Kupu-kupu|Capung|Burung)$/i.test(r.spesies));
+    return d3.rollups(rows, (v) => ({kelas: v[0].kelas, status: v[0].status, catatan: v.length, individu: d3.sum(v, (r) => +r.jumlah || 0),
+      resort: new Set(v.map((r) => r.resort)).size}), (r) => r.spesies)
+      .map(([spesies, o]) => ({spesies, ...o})).sort((a, b) => b.catatan - a.catatan).slice(0, 15);
+  }
+});
+
+dash.calc('per_fungsi', {
+  title: 'Perjumpaan per fungsi kawasan hutan',
+  description: 'Hasil overlay titik perjumpaan dengan fungsi kawasan hutan; luas dari poligon kawasan, mengikuti filter.',
+  inputs: ['perjumpaan', 'kawasan_hutan'],
+  fn: (perjumpaan, kawasan_hutan) => {
+    const p = dash.params();
+    const rows = gf.filter(perjumpaan, p);
+    const luas = d3.rollup(kawasan_hutan.features, (v) => d3.sum(v, (f) => f.properties.ha), (f) => f.properties.fungsi);
+    const urut = ['Taman Nasional', 'Suaka Margasatwa', 'Cagar Alam', 'Taman Wisata Alam', 'Taman Hutan Raya', 'Hutan Lindung', 'Hutan Produksi Tetap', 'Hutan Produksi Terbatas', 'Di luar kawasan hutan (APL)'];
+    return urut.map((fungsi_kawasan) => {
+      const v = rows.filter((r) => r.fungsi_kawasan === fungsi_kawasan);
+      const ha = luas.has(fungsi_kawasan) ? Math.round(luas.get(fungsi_kawasan)) : null;
+      return {fungsi_kawasan, luas_ha: ha, catatan: v.length,
+        spesies_fauna: new Set(v.filter((r) => r.flora_fauna === 'Fauna').map((r) => r.spesies)).size,
+        dilindungi: v.filter((r) => r.status === 'Dilindungi').length,
+        catatan_per_100ha: ha && ha >= 100 ? Math.round(v.length / ha * 100 * 10) / 10 : null};
+    });
+  }
+});
+
+dash.calc('peta_titik', {
+  title: 'Titik perjumpaan satwa',
+  description: 'Catatan fauna yang memiliki koordinat, untuk peta sebaran, mengikuti filter.',
+  inputs: ['perjumpaan'],
+  fn: (perjumpaan) => {
+    const p = dash.params();
+    return gf.filter(perjumpaan, p).filter((r) => r.flora_fauna === 'Fauna' && r.lat != null && r.lon != null && r.lat !== '' && r.lon !== '')
+      .map((r) => ({id: r.id, lon: +r.lon, lat: +r.lat, spesies: r.spesies, kelas: r.kelas, status: r.status, tanggal: r.tanggal,
+        fungsi_kawasan: r.fungsi_kawasan, unit_kawasan: r.unit_kawasan || '', resort: r.resort}));
+  }
+});
+</script>
+
+<script>
+// Filter controls (listen only; values are set from params on each data change)
+document.querySelectorAll('#f-unit').forEach((el) => el.addEventListener('change', () => dash.setParams({unit: el.value})));
+document.querySelectorAll('#f-tahun').forEach((el) => el.addEventListener('change', () => dash.setParams({tahun: el.value})));
+document.querySelectorAll('#f-warna').forEach((el) => el.addEventListener('change', () => dash.setParams({warna: el.value})));
+document.querySelectorAll('#f-reset').forEach((el) => el.addEventListener('click', () => dash.resetParams()));
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('#f-unit').forEach((el) => { if (document.activeElement !== el) el.value = p.unit || ''; });
+  document.querySelectorAll('#f-tahun').forEach((el) => { if (document.activeElement !== el) el.value = p.tahun ? String(p.tahun) : ''; });
+  document.querySelectorAll('#f-warna').forEach((el) => { if (document.activeElement !== el) el.value = p.warna || 'status'; });
+});
+
+// KPI and sentence
+function kpi(name, field, fmt) {
+  dash.draw(name, (el) => {
+    const s = dash.data('ringkasan');
+    el.classList.toggle('dash-skeleton', s.status === 'loading');
+    el.textContent = s.status === 'ok' && s.data && s.data[0] ? fmt(s.data[0][field]) : '—';
+  });
+}
+kpi('k-catatan', 'catatan', gf.int);
+kpi('k-catatan2', 'catatan', gf.int);
+kpi('k-kegiatan', 'kegiatan', gf.int);
+kpi('k-kegiatan2', 'kegiatan', gf.int);
+kpi('k-spesies', 'spesies', gf.int);
+kpi('k-spesies2', 'spesies', gf.int);
+kpi('k-individu', 'individu', gf.int);
+kpi('k-pctdl', 'pct_dilindungi', gf.pct);
+kpi('k-pctkh', 'pct_kawasan_hutan', gf.pct);
+kpi('k-resort', 'resort_teratas', (v) => v || '—');
+dash.draw('k-periode', (el) => {
+  const s = dash.data('ringkasan');
+  const r = s.status === 'ok' && s.data ? s.data[0] : null;
+  el.textContent = r && r.mulai ? `${gf.tgl(r.mulai)} sampai ${gf.tgl(r.akhir)}` : '—';
+});
+
+// Generic horizontal bar list
+function barList(el, rows, o) {
+  const max = d3.max(rows, o.value) || 1;
+  const tip = gf.tip(el);
+  let box = el.querySelector(':scope > .gf-bars');
+  if (!box) { box = document.createElement('div'); box.className = 'gf-bars'; el.prepend(box); }
+  d3.select(box).selectAll('.gf-bar-row').data(rows, o.key).join((en) => {
+    const r = en.append('div').attr('class', 'gf-bar-row');
+    const top = r.append('div').attr('class', 'gf-bar-top');
+    top.append('span').attr('class', 'lab');
+    top.append('span').attr('class', 'val');
+    r.append('div').attr('class', 'gf-bar-track').append('div').attr('class', 'gf-bar-fill');
+    return r;
+  }).each(function (d) {
+    const r = d3.select(this);
+    r.select('.lab').text(o.label(d));
+    const val = r.select('.val').text('');
+    val.append('b').text(gf.int(o.value(d)));
+    if (o.extra) val.append('span').text(o.extra(d));
+    r.select('.gf-bar-fill').style('width', (o.value(d) / max * 100) + '%').style('background', o.color(d));
+    r.on('pointermove', (ev) => { const b = el.getBoundingClientRect(); tip.show(o.tip(d), ev.clientX - b.left, ev.clientY - b.top); })
+     .on('pointerleave', () => tip.hide());
+  });
+}
+
+function legend(el, items) {
+  let lg = el.querySelector(':scope > .gf-legend');
+  if (!lg) { lg = document.createElement('div'); lg.className = 'gf-legend'; el.prepend(lg); }
+  lg.replaceChildren(...items.map(([label, color, dot]) => {
+    const s = document.createElement('span');
+    const sw = document.createElement('i'); sw.className = 'gf-sw' + (dot ? ' dot' : ''); sw.style.background = color;
+    s.append(sw, document.createTextNode(label));
+    return s;
+  }));
+}
+
+dash.draw('resort', (el) => {
+  const s = dash.data('per_resort');
+  if (!gf.ready(el, s)) return;
+  if (!s.data.length) { el.replaceChildren(); const m = document.createElement('div'); m.className = 'gf-msg'; m.textContent = 'Tidak ada data untuk filter ini.'; el.append(m); return; }
+  el.querySelectorAll(':scope > .gf-msg').forEach((m) => m.remove());
+  const units = gf.UNITS.filter((u) => s.data.some((d) => d.unit === u));
+  legend(el, units.map((u) => [u, gf.unitColor(u)]));
+  barList(el, s.data, {
+    key: (d) => d.resort, label: (d) => d.resort, value: (d) => d.catatan,
+    extra: (d) => ` catatan · ${gf.int(d.kegiatan)} kegiatan`, color: (d) => gf.unitColor(d.unit),
+    tip: (d) => [d.resort, `${d.unit}`, `${gf.int(d.catatan)} catatan, ${gf.int(d.kegiatan)} kegiatan`, `${gf.int(d.petugas)} petugas, ${gf.int(d.spesies)} jenis`]
+  });
+});
+
+dash.draw('kelas', (el) => {
+  const s = dash.data('per_kelas');
+  if (!gf.ready(el, s)) return;
+  el.querySelectorAll(':scope > .gf-msg').forEach((m) => m.remove());
+  barList(el, s.data, {
+    key: (d) => d.kelas, label: (d) => d.kelas, value: (d) => d.catatan,
+    extra: (d) => ` catatan · ${gf.int(d.spesies)} jenis`, color: (d) => d.kelas === 'Flora' ? dash.colors[2 % dash.colors.length] : dash.colors[0],
+    tip: (d) => [d.kelas, `${gf.int(d.catatan)} catatan`, `${gf.int(d.individu)} individu`, `${gf.int(d.spesies)} jenis`]
+  });
+});
+
+dash.draw('top', (el) => {
+  const s = dash.data('top_satwa');
+  if (!gf.ready(el, s)) return;
+  el.querySelectorAll(':scope > .gf-msg').forEach((m) => m.remove());
+  legend(el, [['Dilindungi', 'var(--cds-chart-status-critical)'], ['Tidak dilindungi', dash.colors[0]], ['Belum ada status', 'var(--cds-chart-muted)']]);
+  barList(el, s.data, {
+    key: (d) => d.spesies, label: (d) => d.spesies, value: (d) => d.catatan, extra: () => ' catatan',
+    color: (d) => d.status === 'Dilindungi' ? 'var(--cds-chart-status-critical)' : d.status === 'Tidak Dilindungi' ? dash.colors[0] : 'var(--cds-chart-muted)',
+    tip: (d) => [d.spesies, `${d.kelas} · ${d.status}`, `${gf.int(d.catatan)} catatan, ${gf.int(d.individu)} individu`, `dijumpai di ${gf.int(d.resort)} resort/kantor`]
+  });
+});
+
+dash.draw('fungsi', (el) => {
+  const s = dash.data('per_fungsi');
+  if (!gf.ready(el, s)) return;
+  el.querySelectorAll(':scope > .gf-msg').forEach((m) => m.remove());
+  const kode = {'Taman Nasional': 'TN', 'Suaka Margasatwa': 'SM', 'Cagar Alam': 'CA', 'Taman Wisata Alam': 'TWA', 'Taman Hutan Raya': 'TAHURA', 'Hutan Lindung': 'HL', 'Hutan Produksi Tetap': 'HP', 'Hutan Produksi Terbatas': 'HPT'};
+  barList(el, s.data, {
+    key: (d) => d.fungsi_kawasan, label: (d) => d.fungsi_kawasan, value: (d) => d.catatan,
+    extra: (d) => ` catatan · ${gf.int(d.spesies_fauna)} jenis satwa`,
+    color: (d) => gf.KH[kode[d.fungsi_kawasan]] || 'var(--cds-chart-muted)',
+    tip: (d) => [d.fungsi_kawasan, d.luas_ha ? `Luas ${gf.int(d.luas_ha)} ha` : 'Di luar kawasan hutan', `${gf.int(d.catatan)} catatan, ${gf.int(d.dilindungi)} jenis dilindungi`,
+      d.catatan_per_100ha != null ? `${gf.one(d.catatan_per_100ha)} catatan per 100 ha` : 'Kepadatan tidak dihitung']
+  });
+});
+
+dash.draw('tabel-resort', (tb) => {
+  const s = dash.data('per_resort');
+  if (s.status !== 'ok' || !s.data) { tb.replaceChildren(); return; }
+  tb.replaceChildren(...s.data.map((d) => {
+    const tr = document.createElement('tr');
+    [[d.resort], [d.unit], [gf.int(d.catatan), 1], [gf.int(d.kegiatan), 1], [gf.int(d.petugas), 1], [gf.one(d.catatan_per_kegiatan), 1], [gf.int(d.spesies), 1]].forEach(([v, n]) => {
+      const td = document.createElement('td'); if (n) td.className = 'n'; td.textContent = v; tr.append(td);
+    });
+    return tr;
+  }));
+});
+
+dash.draw('tabel-fungsi', (tb) => {
+  const s = dash.data('per_fungsi');
+  if (s.status !== 'ok' || !s.data) { tb.replaceChildren(); return; }
+  tb.replaceChildren(...s.data.map((d) => {
+    const tr = document.createElement('tr');
+    [[d.fungsi_kawasan], [d.luas_ha != null ? gf.int(d.luas_ha) : '—', 1], [gf.int(d.catatan), 1], [gf.int(d.spesies_fauna), 1], [gf.int(d.dilindungi), 1],
+     [d.catatan_per_100ha != null ? gf.one(d.catatan_per_100ha) : '—', 1]].forEach(([v, n]) => {
+      const td = document.createElement('td'); if (n) td.className = 'n'; td.textContent = v; tr.append(td);
+    });
+    return tr;
+  }));
+});
+
+dash.draw('tren', (el) => {
+  const s = dash.data('tren_bulanan');
+  if (!gf.ready(el, s)) return;
+  el.querySelectorAll(':scope > .gf-msg').forEach((m) => m.remove());
+  const data = s.data;
+  const series = [['Catatan perjumpaan', 'catatan', dash.colors[0]], ['Kegiatan lapangan', 'kegiatan', dash.colors[1 % dash.colors.length]]];
+  legend(el, series.map(([l, , c]) => [l, c]));
+  el.querySelectorAll(':scope > svg').forEach((n) => n.remove());
+  const W = el.clientWidth, H = Math.max(220, Math.min(320, W * 0.55));
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Grafik garis jumlah catatan perjumpaan dan kegiatan lapangan per bulan');
+  const ymax = d3.max(data, (d) => Math.max(d.catatan, d.kegiatan)) || 1;
+  const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - 28, 8]);
+  const probe = svg.append('text').attr('class', 'gf-axis').style('font-size', 'var(--cds-font-size-caption)').text(gf.int(y.domain()[1]));
+  const ml = (probe.node().getComputedTextLength() || 30) + 10; probe.remove();
+  const x = d3.scalePoint().domain(data.map((d) => d.periode)).range([ml, W - 12]);
+  const g = svg.append('g');
+  g.append('g').attr('class', 'gf-grid').selectAll('line').data(y.ticks(5)).join('line')
+    .attr('x1', ml).attr('x2', W - 12).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+  g.append('g').attr('class', 'gf-axis').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(gf.int).tickSize(0)).call((a) => a.select('.domain').remove());
+  const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - ml) / 70))));
+  const tickVals = data.map((d) => d.periode).filter((p, i) => i % every === 0);
+  g.append('g').attr('class', 'gf-axis').attr('transform', `translate(0,${H - 28})`).call(d3.axisBottom(x).tickValues(tickVals).tickFormat(gf.bln).tickSizeOuter(0));
+  series.forEach(([, k, c]) => {
+    g.append('path').datum(data).attr('fill', 'none').style('stroke', c).attr('stroke-width', 2)
+      .attr('d', d3.line().x((d) => x(d.periode)).y((d) => y(d[k])));
+    g.append('g').selectAll('circle').data(data).join('circle').attr('r', data.length > 30 ? 1.8 : 3)
+      .attr('cx', (d) => x(d.periode)).attr('cy', (d) => y(d[k])).style('fill', c);
+  });
+  const rule = g.append('line').attr('y1', 8).attr('y2', H - 28).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3,3').attr('opacity', 0);
+  const tip = gf.tip(el);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', Math.max(0, W - 12 - ml)).attr('height', H - 28).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [mx] = d3.pointer(ev);
+      const i = d3.minIndex(data, (d) => Math.abs(x(d.periode) - mx));
+      const d = data[i]; if (!d) return;
+      rule.attr('x1', x(d.periode)).attr('x2', x(d.periode)).attr('opacity', 1);
+      const [px, py] = d3.pointer(ev, el);
+      tip.show([gf.blnPanjang(d.periode), `${gf.int(d.catatan)} catatan (${gf.int(d.fauna)} fauna, ${gf.int(d.flora)} flora)`, `${gf.int(d.kegiatan)} kegiatan lapangan`], px, py);
+    })
+    .on('pointerleave', () => { rule.attr('opacity', 0); tip.hide(); });
+});
+
+dash.draw('heat', (el) => {
+  const s = dash.data('kegiatan_resort_bulan'), t = dash.data('tren_bulanan');
+  if (!gf.ready(el, s, t)) return;
+  el.querySelectorAll(':scope > .gf-msg, :scope > svg').forEach((m) => m.remove());
+  const periods = t.data.map((d) => d.periode);
+  const tot = d3.rollup(s.data, (v) => d3.sum(v, (d) => d.kegiatan), (d) => d.resort);
+  const resorts = Array.from(tot.keys()).sort((a, b) => tot.get(b) - tot.get(a));
+  if (!resorts.length) { const m = document.createElement('div'); m.className = 'gf-msg'; m.textContent = 'Tidak ada data untuk filter ini.'; el.append(m); return; }
+  const W = el.clientWidth;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Peta panas jumlah kegiatan lapangan per resort per bulan');
+  const probe = svg.append('g').attr('class', 'gf-axis');
+  const lw = d3.max(resorts, (r) => { const tx = probe.append('text').text(r); const w = tx.node().getComputedTextLength(); tx.remove(); return w; }) || 120;
+  probe.remove();
+  const ml = lw + 12, mr = 40, cell = Math.max(5, (W - ml - mr) / periods.length), rowH = 22;
+  const H = resorts.length * rowH + 30;
+  svg.attr('width', W).attr('height', H);
+  const x = d3.scaleBand().domain(periods).range([ml, ml + cell * periods.length]).paddingInner(0.08);
+  const y = d3.scaleBand().domain(resorts).range([4, 4 + resorts.length * rowH]).paddingInner(0.12);
+  const max = d3.max(s.data, (d) => d.kegiatan) || 1;
+  const col = dash.colors[0];
+  svg.append('g').selectAll('rect.bg').data(resorts.flatMap((r) => periods.map((p) => [r, p]))).join('rect')
+    .attr('x', (d) => x(d[1])).attr('y', (d) => y(d[0])).attr('width', x.bandwidth()).attr('height', y.bandwidth())
+    .style('fill', 'var(--cds-chart-grid)').attr('rx', 1.5);
+  const tip = gf.tip(el);
+  svg.append('g').selectAll('rect.v').data(s.data).join('rect')
+    .attr('x', (d) => x(d.periode)).attr('y', (d) => y(d.resort)).attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 1.5)
+    .style('fill', col).attr('fill-opacity', (d) => 0.15 + 0.85 * Math.sqrt(d.kegiatan / max))
+    .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); tip.show([d.resort, gf.blnPanjang(d.periode), `${gf.int(d.kegiatan)} kegiatan lapangan`], px, py); })
+    .on('pointerleave', () => tip.hide());
+  svg.append('g').attr('class', 'gf-axis').selectAll('text').data(resorts).join('text')
+    .attr('x', ml - 8).attr('y', (r) => y(r) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r);
+  svg.append('g').attr('class', 'gf-axis').selectAll('text').data(resorts).join('text')
+    .attr('x', ml + cell * periods.length + 6).attr('y', (r) => y(r) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => gf.int(tot.get(r)));
+  const yrs = periods.filter((p, i) => i === 0 || p.endsWith('-01'));
+  const ax = svg.append('g').attr('class', 'gf-axis');
+  ax.selectAll('text').data(yrs).join('text').attr('x', (p) => x(p)).attr('y', H - 8).text((p) => p.endsWith('-01') ? p.slice(0, 4) : gf.bln(p));
+  ax.selectAll('line').data(yrs.filter((p) => p.endsWith('-01'))).join('line')
+    .attr('x1', (p) => x(p) - 1).attr('x2', (p) => x(p) - 1).attr('y1', 2).attr('y2', H - 22).style('stroke', 'var(--cds-chart-axis)');
+});
+
+// Map
+const KELAS_PETA = ['Burung', 'Mamalia', 'Kadal/Biawak', 'Ular', 'Kupu-kupu', 'Capung', 'Katak/Kodok', 'Kura-kura/Penyu'];
+function warnaTitik(mode) {
+  if (mode === 'kelas') return (d) => { const i = KELAS_PETA.indexOf(d.kelas); return i >= 0 ? dash.colors[i % dash.colors.length] : 'var(--cds-chart-muted)'; };
+  return (d) => d.status === 'Dilindungi' ? 'var(--cds-chart-status-critical)' : d.status === 'Tidak Dilindungi' ? dash.colors[0] : 'var(--cds-chart-muted)';
+}
+
+dash.draw('legenda-titik', (el) => {
+  const mode = dash.params().warna || 'status';
+  const items = mode === 'kelas'
+    ? KELAS_PETA.map((k, i) => [k, dash.colors[i % dash.colors.length]]).concat([['Lainnya', 'var(--cds-chart-muted)']])
+    : [['Dilindungi', 'var(--cds-chart-status-critical)'], ['Tidak dilindungi', dash.colors[0]], ['Belum ada status', 'var(--cds-chart-muted)']];
+  const h = document.createElement('h4'); h.textContent = mode === 'kelas' ? 'Titik perjumpaan (kelompok takson)' : 'Titik perjumpaan (status perlindungan)';
+  const ul = document.createElement('ul');
+  items.forEach(([l, c]) => { const li = document.createElement('li'); const sw = document.createElement('span'); sw.className = 'gf-sw dot'; sw.style.background = c; li.append(sw, document.createTextNode(l)); ul.append(li); });
+  el.replaceChildren(h, ul);
+});
+
+dash.draw('peta', (el) => {
+  const pt = dash.data('peta_titik'), kh = dash.data('kawasan_hutan'), kab = dash.data('batas_kab');
+  if (!gf.ready(el, pt, kh, kab)) return;
+  el.querySelectorAll(':scope > .gf-msg, :scope > svg').forEach((m) => m.remove());
+  const mode = dash.params().warna || 'status';
+  const W = el.clientWidth, H = Math.round(Math.max(340, Math.min(760, W * 0.8)));
+  const pad = {l: 46, r: 14, t: 14, b: 30};
+  const proj = d3.geoMercator().fitExtent([[pad.l + 6, pad.t + 6], [W - pad.r - 6, H - pad.b - 6]], kab.data);
+  const path = d3.geoPath(proj);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Peta sebaran titik perjumpaan satwa di atas peta fungsi kawasan hutan Daerah Istimewa Yogyakarta');
+  const clipId = 'gf-clip-' + Math.random().toString(36).slice(2, 8);
+  svg.append('clipPath').attr('id', clipId).append('rect').attr('x', pad.l).attr('y', pad.t).attr('width', W - pad.l - pad.r).attr('height', H - pad.t - pad.b);
+  const g = svg.append('g').attr('clip-path', `url(#${clipId})`);
+  g.append('rect').attr('x', pad.l).attr('y', pad.t).attr('width', W - pad.l - pad.r).attr('height', H - pad.t - pad.b).style('fill', 'var(--color-bg)');
+  g.append('g').selectAll('path').data(kab.data.features).join('path').attr('d', path).style('fill', 'var(--color-panel)').style('stroke', 'none');
+  g.append('g').selectAll('path').data(kh.data.features).join('path').attr('d', path)
+    .attr('fill', (f) => gf.KH[f.properties.kode] || '#999').attr('fill-opacity', 0.55)
+    .attr('stroke', (f) => gf.KH[f.properties.kode] || '#999').attr('stroke-width', 0.6);
+  g.append('g').selectAll('path').data(kab.data.features).join('path').attr('d', path).style('fill', 'none')
+    .style('stroke', 'var(--cds-chart-axis)').attr('stroke-width', 0.9).attr('stroke-dasharray', '4,2');
+  // points
+  const data = pt.data.filter((d) => isFinite(d.lon) && isFinite(d.lat)).map((d) => ({...d, xy: proj([d.lon, d.lat])}));
+  const col = warnaTitik(mode);
+  const ord = data.slice().sort((a, b) => (a.status === 'Dilindungi') - (b.status === 'Dilindungi'));
+  const r = W < 520 ? 1.8 : 2.4;
+  g.append('g').selectAll('circle').data(ord).join('circle').attr('cx', (d) => d.xy[0]).attr('cy', (d) => d.xy[1]).attr('r', r)
+    .style('fill', col).attr('fill-opacity', 0.75).style('stroke', 'var(--color-bg)').attr('stroke-width', 0.4);
+  // labels: conservation units first, then regency names; a label that would overlap one already placed is dropped
+  const placed = [{x: W - pad.r - 46, y: pad.t, width: 46, height: 58}, {x: pad.l, y: H - pad.b - 40, width: 140, height: 40}];
+  const fits = (node) => {
+    const b = node.getBBox();
+    if (!b.width) return true;
+    if (b.x < pad.l + 2 || b.x + b.width > W - pad.r - 2 || b.y < pad.t + 2 || b.y + b.height > H - pad.b - 2) return false;
+    if (placed.some((p) => !(b.x > p.x + p.width + 3 || b.x + b.width + 3 < p.x || b.y > p.y + p.height + 2 || b.y + b.height + 2 < p.y))) return false;
+    placed.push(b); return true;
+  };
+  const lg = g.append('g');
+  const namaLabel = (n) => /Batu Gamping/.test(n) ? 'CA & TWA Batu Gamping' : n;
+  const lab = d3.rollups(kh.data.features.filter((f) => f.properties.nama), (v) => d3.greatest(v, (f) => f.properties.ha), (f) => namaLabel(f.properties.nama))
+    .sort((a, b) => b[1].properties.ha - a[1].properties.ha);
+  lab.forEach(([nama, f]) => {
+    const c = path.centroid(f);
+    const tx = lg.append('text').attr('x', c[0] + 8).attr('y', c[1] - 8).style('font-size', 'var(--cds-font-size-caption)')
+      .style('font-weight', 'var(--cds-font-weight-medium)').style('fill', 'var(--color-fg)')
+      .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 3).attr('stroke-linejoin', 'round').text(nama);
+    if (!fits(tx.node())) tx.remove();
+  });
+  kab.data.features.filter((f) => f.properties.nama !== 'Kota Yogyakarta').forEach((f) => {
+    const c = path.centroid(f);
+    const tx = lg.append('text').attr('x', c[0]).attr('y', c[1] + 18).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)')
+      .style('font-size', 'var(--cds-font-size-caption)').style('font-style', 'italic')
+      .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 3).attr('stroke-linejoin', 'round')
+      .text(f.properties.nama.toUpperCase());
+    if (!fits(tx.node())) tx.remove();
+  });
+  // frame, graticule ticks
+  svg.append('rect').attr('x', pad.l).attr('y', pad.t).attr('width', W - pad.l - pad.r).attr('height', H - pad.t - pad.b)
+    .attr('fill', 'none').style('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1);
+  const tl = proj.invert([pad.l, pad.t]), br = proj.invert([W - pad.r, H - pad.b]);
+  const step = W < 560 ? 0.2 : 0.1;
+  const lons = d3.range(Math.ceil(tl[0] / step) * step, br[0], step), lats = d3.range(Math.ceil(br[1] / step) * step, tl[1], step);
+  const fmtDeg = (v) => gf.one(Math.abs(v)) + '°';
+  const ax = svg.append('g').attr('class', 'gf-axis');
+  lons.forEach((lo) => { const xx = proj([lo, tl[1]])[0];
+    ax.append('line').attr('x1', xx).attr('x2', xx).attr('y1', H - pad.b).attr('y2', H - pad.b + 4);
+    ax.append('line').attr('x1', xx).attr('x2', xx).attr('y1', pad.t).attr('y2', H - pad.b).style('stroke', 'var(--cds-chart-grid)').attr('stroke-dasharray', '2,4');
+    ax.append('text').attr('x', xx).attr('y', H - pad.b + 16).attr('text-anchor', 'middle').text(fmtDeg(lo) + ' BT'); });
+  lats.forEach((la) => { const yy = proj([tl[0], la])[1];
+    ax.append('line').attr('x1', pad.l - 4).attr('x2', pad.l).attr('y1', yy).attr('y2', yy);
+    ax.append('line').attr('x1', pad.l).attr('x2', W - pad.r).attr('y1', yy).attr('y2', yy).style('stroke', 'var(--cds-chart-grid)').attr('stroke-dasharray', '2,4');
+    ax.append('text').attr('x', pad.l - 6).attr('y', yy).attr('dy', '0.35em').attr('text-anchor', 'end').text(fmtDeg(la) + ' LS'); });
+  // north arrow
+  const na = svg.append('g').attr('transform', `translate(${W - pad.r - 26},${pad.t + 14})`);
+  na.append('path').attr('d', 'M0,-2 L8,22 L0,16 L-8,22 Z').style('fill', 'var(--color-fg)');
+  na.append('text').attr('y', 36).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text('U');
+  // scale bar
+  const midLat = (tl[1] + br[1]) / 2;
+  const km = W < 560 ? 10 : 20;
+  const x0 = proj([tl[0], midLat])[0], x1 = proj([tl[0] + km / (111.32 * Math.cos(midLat * Math.PI / 180)), midLat])[0];
+  const len = x1 - x0;
+  const sb = svg.append('g').attr('transform', `translate(${pad.l + 12},${H - pad.b - 18})`);
+  [0, 1, 2, 3].forEach((i) => sb.append('rect').attr('x', i * len / 4).attr('y', 0).attr('width', len / 4).attr('height', 5)
+    .style('fill', i % 2 ? 'var(--color-bg)' : 'var(--color-fg)').style('stroke', 'var(--color-fg)').attr('stroke-width', 0.6));
+  (W < 560 ? [[0, 0], [km, 2]] : [[0, 0], [km / 2, 1], [km, 2]]).forEach(([v, i]) => sb.append('text').attr('x', i * len / 2).attr('y', -4).attr('text-anchor', 'middle')
+    .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').text(i === 2 ? `${v} km` : String(v)));
+  // tooltip via Delaunay
+  const tip = gf.tip(el);
+  const del = d3.Delaunay.from(data, (d) => d.xy[0], (d) => d.xy[1]);
+  const hl = svg.append('circle').attr('r', 6).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 1.5).attr('opacity', 0);
+  svg.append('rect').attr('x', pad.l).attr('y', pad.t).attr('width', W - pad.l - pad.r).attr('height', H - pad.t - pad.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      if (!data.length) return;
+      const [mx, my] = d3.pointer(ev);
+      const i = del.find(mx, my); const d = data[i];
+      if (!d || Math.hypot(d.xy[0] - mx, d.xy[1] - my) > 14) { hl.attr('opacity', 0); tip.hide(); return; }
+      hl.attr('cx', d.xy[0]).attr('cy', d.xy[1]).attr('opacity', 1);
+      const [px, py] = d3.pointer(ev, el);
+      tip.show([d.spesies, `${d.kelas} · ${d.status}`, gf.tgl(d.tanggal), d.unit_kawasan ? `${d.fungsi_kawasan} (${d.unit_kawasan})` : d.fungsi_kawasan, d.resort], px, py);
+    })
+    .on('pointerleave', () => { hl.attr('opacity', 0); tip.hide(); });
+});
+</script>
+
+</body>
+</html>
